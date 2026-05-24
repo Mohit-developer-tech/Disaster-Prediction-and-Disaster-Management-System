@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EWS Nexus | Early Warning System Dashboard</title>
+    <meta name="description" content="Multi-model disaster Early Warning System with live risk assessment, model analytics, and AI-driven predictions.">
+    <meta name="theme-color" content="#f1f5f9">
+    <meta name="color-scheme" content="light">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="bg-particles"></div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <circle cx="14" cy="14" r="12" stroke="url(#brandGrad)" stroke-width="2.5"/>
+                        <circle cx="14" cy="14" r="5" fill="url(#brandGrad)"/>
+                        <line x1="14" y1="2" x2="14" y2="8" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="14" y1="20" x2="14" y2="26" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="2" y1="14" x2="8" y2="14" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="20" y1="14" x2="26" y2="14" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round"/>
+                        <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+                    </svg>
+                </span>
+                <span class="brand-text">EWS Nexus</span>
+            </div>
+
+            <div class="sidebar-nav">
+                <button class="nav-item active" data-page="overview" id="nav-overview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-page="classification" id="nav-classification">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <span>Classification</span>
+                </button>
+                <button class="nav-item" data-page="nlp" id="nav-nlp">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>NLP Analysis</span>
+                </button>
+                <button class="nav-item" data-page="cnn" id="nav-cnn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span>CNN / Vision</span>
+                </button>
+                <button class="nav-item" data-page="clustering" id="nav-clustering">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="9.5" y1="10" x2="6.5" y2="7.5"/><line x1="14.5" y1="10" x2="17.5" y2="7.5"/><line x1="9.5" y1="14" x2="6.5" y2="16.5"/><line x1="14.5" y1="14" x2="17.5" y2="16.5"/></svg>
+                    <span>Clustering</span>
+                </button>
+                <button class="nav-item" data-page="playground" id="nav-playground">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    <span>Playground</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="system-badge" id="system-badge">
+                    <span class="pulse-dot"></span>
+                    <span id="sidebar-model-count">Models: checking…</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menu-toggle">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <h1 class="page-title" id="page-title">Dashboard Overview</h1>
+                </div>
+                <div class="topbar-right">
+                    <span id="global-status" class="status-pill normal">System Normal</span>
+                    <span class="clock" id="clock"></span>
+                </div>
+            </header>
+
+            <!-- PAGE: Overview -->
+            <div class="page active" id="page-overview">
+                <div class="stats-row">
+                    <div class="stat-card glass" id="stat-total-events">
+                        <div class="stat-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                        <div class="stat-info"><span class="stat-value" id="stat-total">—</span><span class="stat-label">Total Events</span></div>
+                    </div>
+                    <div class="stat-card glass" id="stat-alerts-card">
+                        <div class="stat-icon red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                        <div class="stat-info"><span class="stat-value" id="stat-alerts">—</span><span class="stat-label">Alerts</span></div>
+                    </div>
+                    <div class="stat-card glass" id="stat-warnings-card">
+                        <div class="stat-icon amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+                        <div class="stat-info"><span class="stat-value" id="stat-warnings">—</span><span class="stat-label">Warnings</span></div>
+                    </div>
+                    <div class="stat-card glass" id="stat-models-card">
+                        <div class="stat-icon purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+                        <div class="stat-info"><span class="stat-value" id="stat-models">—</span><span class="stat-label">Models Live</span></div>
+                    </div>
+                </div>
+
+                <div class="overview-grid">
+                    <section class="card glass map-card">
+                        <div class="card-header">
+                            <h2>Live Risk Map</h2>
+                            <span class="card-badge" id="map-event-count">0 events</span>
+                        </div>
+                        <div id="map"></div>
+                    </section>
+
+                    <section class="card glass feed-card">
+                        <div class="card-header">
+                            <h2>Live Event Stream</h2>
+                            <span class="live-indicator"><span class="pulse-dot-sm"></span> LIVE</span>
+                        </div>
+                        <div class="feed-actions">
+                            <div class="feed-filter-group" id="feed-filter-group">
+                                <button class="feed-filter-btn active" data-status="all">All</button>
+                                <button class="feed-filter-btn" data-status="normal">Normal</button>
+                                <button class="feed-filter-btn" data-status="watch">Watch</button>
+                                <button class="feed-filter-btn" data-status="warning">Warning</button>
+                                <button class="feed-filter-btn" data-status="alert">Alert</button>
+                            </div>
+                            <div class="feed-summary" id="feed-summary">Showing all events</div>
+                        </div>
+                        <div id="live-feed" class="feed-list">
+                            <div class="loading-state">
+                                <div class="spinner"></div>
+                                <p>Waiting for live data...</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card glass detail-card">
+                        <div class="card-header"><h2>Incident Analysis</h2></div>
+                        <div id="incident-detail" class="detail-scroll">
+                            <p class="placeholder-text">Select an event from the feed to analyze.</p>
+                        </div>
+                        <div class="admin-section">
+                            <h3>System Admin</h3>
+                            <p class="hint">Automated weekly retraining uses high-confidence live alerts.</p>
+                            <button id="btn-retrain" class="btn btn-accent">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Trigger Retrain
+                            </button>
+                            <div id="retrain-status" class="retrain-msg" style="display:none;"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="card glass report-card">
+                    <div class="card-header"><h2>Export & Risk Report</h2></div>
+                    <div class="report-actions">
+                        <button class="btn btn-primary" id="btn-download-events">Download Event Log CSV</button>
+                        <button class="btn btn-primary" id="btn-export-summary">Export Analytics JSON</button>
+                        <button class="btn btn-accent" id="btn-generate-report">Print PDF Report</button>
+                    </div>
+                </section>
+
+                <section class="card glass fusion-overview-card">
+                    <div class="card-header"><h2>Fusion Engine Architecture</h2></div>
+                    <div class="fusion-visual">
+                        <div class="fusion-formula">
+                            <code>P = 0.40×CNN + 0.35×LSTM + 0.15×NLP + 0.10×Cluster</code>
+                        </div>
+                        <div class="fusion-bars" id="fusion-bars">
+                            <div class="fusion-bar-item">
+                                <span class="fusion-bar-label">CNN Vision</span>
+                                <div class="fusion-bar-track"><div class="fusion-bar-fill cnn" style="width:40%"></div></div>
+                                <span class="fusion-bar-pct">40%</span>
+                            </div>
+                            <div class="fusion-bar-item">
+                                <span class="fusion-bar-label">LSTM Seq</span>
+                                <div class="fusion-bar-track"><div class="fusion-bar-fill lstm" style="width:35%"></div></div>
+                                <span class="fusion-bar-pct">35%</span>
+                            </div>
+                            <div class="fusion-bar-item">
+                                <span class="fusion-bar-label">NLP Text</span>
+                                <div class="fusion-bar-track"><div class="fusion-bar-fill nlp" style="width:15%"></div></div>
+                                <span class="fusion-bar-pct">15%</span>
+                            </div>
+                            <div class="fusion-bar-item">
+                                <span class="fusion-bar-label">Cluster</span>
+                                <div class="fusion-bar-track"><div class="fusion-bar-fill cluster" style="width:10%"></div></div>
+                                <span class="fusion-bar-pct">10%</span>
+                            </div>
+                        </div>
+                        <div class="threshold-legend">
+                            <span class="thr-item"><span class="thr-dot normal"></span>Normal &lt;0.30</span>
+                            <span class="thr-item"><span class="thr-dot watch"></span>Watch 0.30–0.60</span>
+                            <span class="thr-item"><span class="thr-dot warning"></span>Warning 0.60–0.80</span>
+                            <span class="thr-item"><span class="thr-dot alert"></span>Alert ≥0.80</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- PAGE: Classification -->
+            <div class="page" id="page-classification">
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="section-title">Classification — Phase 2</h2>
+                        <p class="section-subtitle">Building Damage Grade Prediction (Nepal 2015 Earthquake Survey)</p>
+                    </div>
+                    <span class="runtime-badge" id="class-runtime">—</span>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Best Model</span>
+                        <span class="metric-value gradient-text" id="class-best-model">Random Forest</span>
+                        <span class="metric-sub" id="class-best-acc">~84% accuracy</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Dataset</span>
+                        <span class="metric-value" id="class-dataset-name">Nepal 2015</span>
+                        <span class="metric-sub" id="class-dataset-size">8,000 samples</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Target</span>
+                        <span class="metric-value">damage_grade</span>
+                        <span class="metric-sub">5 classes (0–4)</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Algorithm Type</span>
+                        <span class="metric-value">Ensemble</span>
+                        <span class="metric-sub">120 estimators, depth 10</span>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>Model Accuracy Comparison</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-class-accuracy"></canvas></div>
+                    </div>
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>Model Type Distribution</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-class-types"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card glass model-table-card">
+                    <div class="card-header"><h2>All Models Compared</h2></div>
+                    <div class="table-scroll">
+                        <table class="model-table" id="class-model-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Type</th>
+                                    <th>Accuracy</th>
+                                    <th>Parameters</th>
+                                    <th>Strengths</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: NLP -->
+            <div class="page" id="page-nlp">
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="section-title">NLP Analysis — Phase 5</h2>
+                        <p class="section-subtitle">Disaster Tweet Classification (Kaggle NLP with Disaster Tweets)</p>
+                    </div>
+                    <span class="runtime-badge" id="nlp-runtime">—</span>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Best Model</span>
+                        <span class="metric-value gradient-text" id="nlp-best-model">Naive Bayes</span>
+                        <span class="metric-sub" id="nlp-best-acc">~82% accuracy</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Dataset</span>
+                        <span class="metric-value">Disaster Tweets</span>
+                        <span class="metric-sub">7,613 train / 3,263 test</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Features</span>
+                        <span class="metric-value">TF-IDF</span>
+                        <span class="metric-sub">8,000 features, bigrams</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Fusion Weight</span>
+                        <span class="metric-value">15%</span>
+                        <span class="metric-sub">3rd highest weight</span>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>NLP Model Accuracy Comparison</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-nlp-accuracy"></canvas></div>
+                    </div>
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>Feature Extraction Methods</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-nlp-methods"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card glass model-table-card">
+                    <div class="card-header"><h2>All NLP Models Compared</h2></div>
+                    <div class="table-scroll">
+                        <table class="model-table" id="nlp-model-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Type</th>
+                                    <th>Accuracy</th>
+                                    <th>Parameters</th>
+                                    <th>Strengths</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: CNN / Vision -->
+            <div class="page" id="page-cnn">
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="section-title">CNN / Computer Vision — Phase 4</h2>
+                        <p class="section-subtitle">Natural Disaster Image Classification + DCGAN Damage Synthesis</p>
+                    </div>
+                    <span class="runtime-badge" id="cnn-runtime">—</span>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Best Model</span>
+                        <span class="metric-value gradient-text">Custom CNN</span>
+                        <span class="metric-sub">~92% accuracy</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Classes</span>
+                        <span class="metric-value">5 Classes</span>
+                        <span class="metric-sub">Cyclone, Earthquake, Flood, Wildfire, Normal</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Input Size</span>
+                        <span class="metric-value">64×64</span>
+                        <span class="metric-sub">RGB normalized [0,1]</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">GAN Preview</span>
+                        <span class="metric-value">Live / Synthetic</span>
+                        <span class="metric-sub">Available for Warning/Alert events</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Fusion Weight</span>
+                        <span class="metric-value">40%</span>
+                        <span class="metric-sub">Highest weight in fusion</span>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>Vision Model Accuracy</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-cnn-accuracy"></canvas></div>
+                    </div>
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>CNN Detection by Class (Live Events)</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-cnn-classes"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card glass model-table-card">
+                    <div class="card-header"><h2>Vision Models Compared</h2></div>
+                    <div class="table-scroll">
+                        <table class="model-table" id="cnn-model-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Type</th>
+                                    <th>Accuracy</th>
+                                    <th>Parameters</th>
+                                    <th>Strengths</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="card glass chart-card wide">
+                        <div class="card-header"><h2>Live Event Risk Probability Timeline</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-risk-timeline"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: Clustering -->
+            <div class="page" id="page-clustering">
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="section-title">Clustering — Phase 3</h2>
+                        <p class="section-subtitle">Unsupervised Geo-Spatial Zone Assignment (K-Means, Hierarchical, Spectral, GMM)</p>
+                    </div>
+                    <span class="runtime-badge" id="cluster-runtime">—</span>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Best Model</span>
+                        <span class="metric-value gradient-text">K-Means</span>
+                        <span class="metric-sub">Silhouette 0.61</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Geo Clusters</span>
+                        <span class="metric-value" id="cluster-geo-count">—</span>
+                        <span class="metric-sub">Live zone assignment</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Building Clusters</span>
+                        <span class="metric-value" id="cluster-bldg-count">—</span>
+                        <span class="metric-sub">Feature-based grouping</span>
+                    </div>
+                    <div class="card glass metric-highlight">
+                        <span class="metric-label">Fusion Weight</span>
+                        <span class="metric-value">10%</span>
+                        <span class="metric-sub">Danger zone modifier</span>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>Clustering Silhouette Scores</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-cluster-silhouette"></canvas></div>
+                    </div>
+                    <div class="card glass chart-card">
+                        <div class="card-header"><h2>Algorithm Comparison</h2></div>
+                        <div class="chart-wrap"><canvas id="chart-cluster-radar"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card glass model-table-card">
+                    <div class="card-header"><h2>All Clustering Models Compared</h2></div>
+                    <div class="table-scroll">
+                        <table class="model-table" id="cluster-model-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Type</th>
+                                    <th>Silhouette</th>
+                                    <th>Parameters</th>
+                                    <th>Strengths</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: Playground -->
+            <div class="page" id="page-playground">
+                <div class="page-header-row">
+                    <div>
+                        <h2 class="section-title">Model Playground & Agent</h2>
+                        <p class="section-subtitle">Run trained models directly — upload text/images and get live predictions</p>
+                    </div>
+                </div>
+
+                <div class="playground-layout">
+                    <div class="playground-shortcuts">
+                        <button class="btn btn-primary" id="btn-open-agent">Jump to Agent AI</button>
+                        <button class="btn btn-secondary" id="btn-open-raw">Jump to Raw Models</button>
+                    </div>
+                    <div class="playground-tabs">
+                        <button class="pg-tab active" data-pgtab="agent" id="pgtab-agent">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+                            Agent AI
+                        </button>
+                        <button class="pg-tab" data-pgtab="pg-nlp" id="pgtab-nlp">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            NLP
+                        </button>
+                        <button class="pg-tab" data-pgtab="pg-class" id="pgtab-class">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            Classification
+                        </button>
+                        <button class="pg-tab" data-pgtab="pg-cnn" id="pgtab-cnn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                            CNN Image
+                        </button>
+                        <button class="pg-tab" data-pgtab="pg-cluster" id="pgtab-cluster">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/></svg>
+                            Clustering
+                        </button>
+                        <button class="pg-tab" data-pgtab="pg-gan" id="pgtab-gan">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>
+                            GAN
+                        </button>
+                        <button class="pg-tab" data-pgtab="pg-fusion" id="pgtab-fusion">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                            Full Fusion
+                        </button>
+                    </div>
+
+                    <div class="playground-body">
+                        <!-- Agent -->
+                        <div class="pg-panel active" id="pgpanel-agent">
+                            <label>Ask the EWS Agent (routes to the right models automatically)</label>
+                            <textarea id="agent-message" rows="3" placeholder="e.g. Full analysis: earthquake tweet with magnitude 7.2 near Kathmandu"></textarea>
+                            <p class="hint agent-hint">Try: "Full analysis: earthquake near Kathmandu", "Classify this disaster tweet", "Assign cluster zone for lat/lon", "Generate damage preview".</p>
+                            <div class="input-row-2">
+                                <input type="number" id="agent-lat" step="0.01" placeholder="Latitude" value="28.1">
+                                <input type="number" id="agent-lon" step="0.01" placeholder="Longitude" value="85.3">
+                            </div>
+                            <input type="file" id="agent-image" accept="image/*">
+                            <textarea id="agent-features" rows="2" placeholder='Optional building JSON: {"age_building":9,"count_floors_pre_eq":1}'></textarea>
+                            <button class="btn btn-primary" id="btn-agent">Run Agent</button>
+                        </div>
+                        <!-- NLP -->
+                        <div class="pg-panel" id="pgpanel-pg-nlp">
+                            <label>Disaster tweet text (Naive Bayes — Phase 5)</label>
+                            <textarea id="nlp-text" rows="4" placeholder="Massive earthquake just hit Nepal, please send help!"></textarea>
+                            <button class="btn btn-primary" id="btn-nlp">Classify Text</button>
+                        </div>
+                        <!-- Classification -->
+                        <div class="pg-panel" id="pgpanel-pg-class">
+                            <label>Building features (Random Forest — Phase 2, ~84% accuracy)</label>
+                            <textarea id="class-text" rows="4" placeholder='JSON or key=value: age_building=9,count_floors_pre_eq=1,plinth_area_sq_ft=288'></textarea>
+                            <button class="btn btn-primary" id="btn-classification">Predict Damage Grade</button>
+                        </div>
+                        <!-- CNN -->
+                        <div class="pg-panel" id="pgpanel-pg-cnn">
+                            <label>Disaster image (CNN — Phase 4)</label>
+                            <input type="file" id="cnn-image" accept="image/*">
+                            <button class="btn btn-primary" id="btn-cnn">Classify Image</button>
+                        </div>
+                        <!-- Cluster -->
+                        <div class="pg-panel" id="pgpanel-pg-cluster">
+                            <label>Geo zone (K-Means — Phase 3)</label>
+                            <div class="input-row-3">
+                                <input type="number" id="cluster-lat" step="0.01" value="28.1" placeholder="Lat">
+                                <input type="number" id="cluster-lon" step="0.01" value="85.3" placeholder="Lon">
+                                <input type="number" id="cluster-mag" step="0.1" value="6.5" placeholder="Magnitude">
+                            </div>
+                            <button class="btn btn-primary" id="btn-cluster">Assign Zone</button>
+                        </div>
+                        <!-- GAN -->
+                        <div class="pg-panel" id="pgpanel-pg-gan">
+                            <label>Damage synthesis (DCGAN — Phase 4/6)</label>
+                            <input type="file" id="gan-image" accept="image/*">
+                            <button class="btn btn-primary" id="btn-gan">Generate Damage Preview</button>
+                        </div>
+                        <!-- Fusion -->
+                        <div class="pg-panel" id="pgpanel-pg-fusion">
+                            <label>Full multi-model fusion</label>
+                            <textarea id="fusion-text" rows="2" placeholder="Live event text"></textarea>
+                            <input type="file" id="fusion-image" accept="image/*">
+                            <div class="input-row-3">
+                                <input type="number" id="fusion-lat" value="28.1" placeholder="Lat">
+                                <input type="number" id="fusion-lon" value="85.3" placeholder="Lon">
+                                <input type="number" id="fusion-mag" value="6.5" placeholder="Mag">
+                            </div>
+                            <button class="btn btn-primary" id="btn-fusion">Run Fusion</button>
+                        </div>
+
+                        <div id="playground-result" class="pg-result">
+                            <p class="placeholder-text">Results will appear here.</p>
+                        </div>
+                        <div id="playground-history" class="playground-history">
+                            <div class="history-header">
+                                <h3>Recent Predictions</h3>
+                                <span class="history-note">Last 10 results</span>
+                            </div>
+                            <div id="history-list" class="history-list">
+                                <p class="placeholder-text">No predictions saved yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
