@@ -5,10 +5,10 @@ Multi-phase ML training pipeline plus a live Flask dashboard that fuses vision, 
 ## Project structure
 
 ```
-pafinal/
+DisasterPrediction/
 ├── README.md
 ├── requirements.txt
-├── models/                          # Exported artifacts for dashboard (run export script)
+├── models/                          # Exported artifacts for dashboard 
 ├── scripts/
 │   ├── export_models.py             # Train/export NLP + clustering + RF from tabular data
 │   └── validate_pipeline.py         # Health check for data, notebooks, models, fusion
@@ -25,7 +25,7 @@ pafinal/
     ├── Phase_3_Clustering/           # K-Means, Hierarchical, Spectral, GMM
     ├── Phase_4_Computer_Vision_LSTM/ # CNN, VGG16, encoder-decoder, DCGAN (needs image dataset)
     ├── Phase_5_NLP_Text_Pipeline/    # Disaster tweets NLP
-    └── Phase_6_GAN_Damage_Synthesis/ # GAN docs only (duplicate notebook removed)
+    └── Phase_6_GAN_Damage_Synthesis/
 ```
 
 ## Run order (training notebooks)
@@ -37,7 +37,7 @@ pafinal/
 | 3 | `03_Clustering.ipynb` | Unsupervised structure | Silhouette / DB / CH metrics |
 | 4 | `04_Image_Video_Deep_Learning.ipynb` | Image disaster classes | `.h5` models (external dataset required) |
 | 5 | `05_NLP_Pipeline.ipynb` | Tweet disaster detection | TF-IDF, Word2Vec, classifiers |
-| — | `06_GAN_Synthesis.ipynb` | **Skip** (duplicate of Phase 4) | — |
+| — | `06_GAN_Synthesis.ipynb` | Done in Step - 4| — |
 
 ## Integrate training → dashboard
 
@@ -96,9 +96,3 @@ Thresholds: Normal &lt; 0.30, Watch, Warning, Alert ≥ 0.80.
 - **Vision training**: dataset is auto-detected from either `EWS_Training_Pipeline/Phase_4_Computer_Vision_LSTM/dataset/` (bundled) or `Natural_Disasters_Analysis_And_Classification-main/Project Files/dataset/` (external)
 - **spaCy**: `python -m spacy download en_core_web_sm` (for Phase 5)
 
-## Removed files (cleanup)
-
-- `temp_class.py` — orphan duplicate of Phase 2
-- `06_GAN_Synthesis.ipynb` — 5MB duplicate of Phase 4 (broken `train_set` path)
-- `Phase_1/` — orphan folder with wrong paths
-- `Natural-Language-Processing-with-Disaster-Tweets-main/` — empty duplicate (JSON files live in Phase 5)
